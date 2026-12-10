@@ -1,19 +1,29 @@
-import { useState } from "react";
+import { useState, SubmitEvent } from "react";
+import type { Screen } from "./types";
 
-export default function Register({ handleScreen }) {
+type RegisterProps = {
+  handleScreen: (screen: Screen) => void;
+};
+
+type RegisterResponse = {
+  message?: string;
+  error?: string;
+};
+
+export default function Register({ handleScreen }: RegisterProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
-  const handleEmail = (value) => {
+  const handleEmail = (value: string) => {
     setEmail(value);
   };
 
-  const handlePassword = (value) => {
+  const handlePassword = (value: string) => {
     setPassword(value);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
@@ -24,9 +34,9 @@ export default function Register({ handleScreen }) {
         },
         body: JSON.stringify({ email, password }),
       });
-      const data = await response.json();
+      const data: RegisterResponse = await response.json();
       if (response.ok) {
-        setMessage(data.message);
+        setMessage(data.message || "Registration Successful");
       } else {
         setMessage(data.error || data.message || "Registration failed.");
       }

@@ -1,19 +1,29 @@
-import { useState } from "react";
+import { useState, SubmitEvent } from "react";
+import type { Screen } from "./types";
 
-export default function Login({ handleScreen }) {
+type LoginProps = {
+  handleScreen: (screen: Screen) => void;
+};
+
+type LoginResponse = {
+  message?: string;
+  token?: string;
+};
+
+export default function Login({ handleScreen }: LoginProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
-  const handleEmail = (e) => {
+  const handleEmail = (e: string) => {
     setEmail(e);
   };
 
-  const handlePassword = (e) => {
+  const handlePassword = (e: string) => {
     setPassword(e);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
       const response = await fetch("http://localhost:5000/auth/login", {
@@ -23,16 +33,24 @@ export default function Login({ handleScreen }) {
         },
         body: JSON.stringify({ email, password }),
       });
-      const data = await response.json();
+      const data: LoginResponse = await response.json();
       if (response.ok) {
-        localStorage.setItem("token", data.token);
-        handleScreen("notes");
+        if (typeof data.token === "string") {
+          localStorage.setItem("token", data.token);
+          handleScreen("notes");
+        } else {
+          setMessage("Invalid token received.");
+        }
       } else {
         setMessage(data.message || "Login failed. Try again!");
       }
     } catch (error) {
       console.error(error);
-      setMessage(error.message || "Something went wrong.");
+      if (error instanceof Error) {
+        setMessage(error.message);
+      } else {
+        setMessage("Something went wrong.");
+      }
     }
   };
 

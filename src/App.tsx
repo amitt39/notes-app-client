@@ -1,21 +1,28 @@
 import "./App.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, SubmitEvent, ChangeEvent } from "react";
 import Register from "./Register";
 import Login from "./Login";
+import type { Screen } from "./types";
+
+type Note = {
+  id: number;
+  note: string;
+  user_id: number;
+};
 
 function App() {
   const [note, setNote] = useState("");
-  const [notes, setNotes] = useState([]);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [refresh, setRefresh] = useState(false);
-  const [screen, setScreen] = useState(
+  const [screen, setScreen] = useState<Screen>(
     localStorage.getItem("token") ? "notes" : "login",
   );
 
-  const handleNoteInput = (e) => {
+  const handleNoteInput = (e: ChangeEvent<HTMLInputElement>) => {
     setNote(e.target.value);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
     const response = await fetch(`http://localhost:5000/api/notes`, {
@@ -37,7 +44,7 @@ function App() {
     }
   };
 
-  const handleDeleteNote = async (id) => {
+  const handleDeleteNote = async (id: number) => {
     const token = localStorage.getItem("token");
     const response = await fetch(`http://localhost:5000/api/notes/${id}`, {
       method: "DELETE",
@@ -72,7 +79,7 @@ function App() {
           return;
         }
         if (response.ok) {
-          const data = await response.json();
+          const data: Note[] = await response.json();
           setNotes(data);
         }
       };
@@ -80,7 +87,7 @@ function App() {
     }
   }, [refresh, screen]);
 
-  const handleScreen = (e) => {
+  const handleScreen = (e: Screen) => {
     setScreen(e);
   };
 
